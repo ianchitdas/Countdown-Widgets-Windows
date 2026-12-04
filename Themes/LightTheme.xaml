@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Pure Monochrome Light -->
+    <SolidColorBrush x:Key="WidgetBackgroundBrush" Color="#FAFFFFFF"/>
+    <SolidColorBrush x:Key="WidgetBorderBrush" Color="#1F000000"/>
+
+    <SolidColorBrush x:Key="PillFilledBrush" Color="#FF111113"/>
+    <SolidColorBrush x:Key="PillEmptyBrush" Color="#1A000000"/>
+
+    <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="#0D000000"/>
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#1A000000"/>
+    <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FFFFFFFF"/>
+
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FF09090B"/>
+    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#FF52525B"/>
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#FF71717A"/>
+
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF09090B"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF27272A"/>
+    <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#FF52525B"/>
+</ResourceDictionary>
