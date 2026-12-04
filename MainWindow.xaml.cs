@@ -19,7 +19,9 @@ namespace CountdownWidget;
 public partial class MainWindow : Window
 {
     private const int GwlExStyle = -20;
+    private const int GwlpHwndParent = -8;
     private const int WsExToolWindow = 0x00000080;
+    private const int WsExNoActivate = 0x08000000;
     private const int WmMouseActivate = 0x0021;
     private const int MaNoActivate = 3;
     private const int WmWindowPosChanging = 0x0046;
@@ -48,8 +50,44 @@ public partial class MainWindow : Window
     [DllImport("user32.dll")]
     private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
 
+    [DllImport("user32.dll", EntryPoint = "SetWindowLong")]
+    private static extern IntPtr SetWindowLong32(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtr")]
+    private static extern IntPtr SetWindowLongPtr64(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+
     [DllImport("user32.dll")]
     private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr FindWindow(string? lpClassName, string? lpWindowName);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr FindWindowEx(IntPtr hwndParent, IntPtr hwndChildAfter, string? lpszClass, string? lpszWindow);
+
+    private static IntPtr SetWindowLongPtrCompat(IntPtr hWnd, int nIndex, IntPtr dwNewLong)
+        => IntPtr.Size == 8 ? SetWindowLongPtr64(hWnd, nIndex, dwNewLong) : SetWindowLong32(hWnd, nIndex, dwNewLong);
+
+    private static IntPtr GetDesktopHostHandle()
+    {
+        var progman = FindWindow("Progman", null);
+        if (progman != IntPtr.Zero &&
+            FindWindowEx(progman, IntPtr.Zero, "SHELLDLL_DefView", null) != IntPtr.Zero)
+        {
+            return progman;
+        }
+
+        var worker = IntPtr.Zero;
+        while ((worker = FindWindowEx(IntPtr.Zero, worker, "WorkerW", null)) != IntPtr.Zero)
+        {
+            if (FindWindowEx(worker, IntPtr.Zero, "SHELLDLL_DefView", null) != IntPtr.Zero)
+            {
+                return worker;
+            }
+        }
+
+        return progman;
+    }
 
     private const string SunIconData =
         "M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,2L14.39,4.42C13.65,4.15 12.84,4 12,4C11.16,4 10.35,4.15 9.61,4.42L12,2M3.34,7L7.5,5.29C6.83,5.88 6.26,6.6 5.83,7.41L3.34,7M3.34,17L5.83,16.59C6.26,17.4 6.83,18.12 7.5,18.71L3.34,17M12,22L9.61,19.58C10.35,19.85 11.16,20 12,20C12.84,20 13.65,19.85 14.39,19.58L12,22M20.66,17L16.5,18.71C17.17,18.12 17.74,17.4 18.17,16.59L20.66,17M20.66,7L18.17,7.41C17.74,6.6 17.17,5.88 16.5,5.29L20.66,7Z";
@@ -92,19 +130,22 @@ public partial class MainWindow : Window
         base.OnSourceInitialized(e);
         var hwnd = new WindowInteropHelper(this).Handle;
         int exStyle = GetWindowLong(hwnd, GwlExStyle);
-        SetWindowLong(hwnd, GwlExStyle, exStyle | WsExToolWindow);
+        SetWindowLong(hwnd, GwlExStyle, exStyle | WsExToolWindow | WsExNoActivate);
         HwndSource.FromHwnd(hwnd)?.AddHook(WndProc);
+        ApplyWindowZOrderMode();
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (msg == WmMouseActivate && !_settings.AlwaysOnTop && EditorPanel.Visibility != Visibility.Visible)
+        bool pinToDesktop = !_settings.AlwaysOnTop && EditorPanel.Visibility != Visibility.Visible;
+
+        if (msg == WmMouseActivate && pinToDesktop)
         {
             handled = true;
             return new IntPtr(MaNoActivate);
         }
 
-        if (msg == WmWindowPosChanging && !_settings.AlwaysOnTop)
+        if (msg == WmWindowPosChanging && pinToDesktop)
         {
             var pos = Marshal.PtrToStructure<WindowPos>(lParam);
             pos.hwndInsertAfter = HwndBottom;
@@ -113,6 +154,28 @@ public partial class MainWindow : Window
         }
 
         return IntPtr.Zero;
+    }
+
+    private void ApplyWindowZOrderMode()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero) return;
+
+        bool isEditing = EditorPanel.Visibility == Visibility.Visible;
+        bool pinToDesktop = !_settings.AlwaysOnTop && !isEditing;
+
+        int exStyle = GetWindowLong(hwnd, GwlExStyle) | WsExToolWindow;
+        exStyle = pinToDesktop ? (exStyle | WsExNoActivate) : (exStyle & ~WsExNoActivate);
+        SetWindowLong(hwnd, GwlExStyle, exStyle);
+
+        IntPtr owner = _settings.AlwaysOnTop ? IntPtr.Zero : GetDesktopHostHandle();
+        SetWindowLongPtrCompat(hwnd, GwlpHwndParent, owner);
+
+        Topmost = _settings.AlwaysOnTop;
+        if (pinToDesktop)
+        {
+            SendToDesktopBottom();
+        }
     }
 
     private void SendToDesktopBottom()
