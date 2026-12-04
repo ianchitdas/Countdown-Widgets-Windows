@@ -25,3 +25,14 @@ C:\Users\anchi\Downloads\Git Projects\Light Weight Countdown Widget Windows\dist
 C:\Users\anchi\Downloads\Git Projects\Light Weight Countdown Widget Windows\dist\CountdownWidget.runtimeconfig.json
 C:\Users\anchi\Downloads\Git Projects\Light Weight Countdown Widget Windows\dist\CountdownWidget.dll
 C:\Users\anchi\Downloads\Git Projects\Light Weight Countdown Widget Windows\dist\CountdownWidget.pdb
+C:\Users\anchi\Downloads\Git Projects\Light Weight Countdown Widget Windows\obj\Release\net8.0-windows\CountdownWidget.sourcelink.json
+C:\Users\anchi\Downloads\Git Projects\Light Weight Countdown Widget Windows\app\CountdownWidget.exe
+C:\Users\anchi\Downloads\Git Projects\Light Weight Countdown Widget Windows\app\CountdownWidget.deps.json
+C:\Users\anchi\Downloads\Git Projects\Light Weight Countdown Widget Windows\app\CountdownWidget.runtimeconfig.json
+C:\Users\anchi\Downloads\Git Projects\Light Weight Countdown Widget Windows\app\CountdownWidget.dll
+C:\Users\anchi\Downloads\Git Projects\Light Weight Countdown Widget Windows\app\CountdownWidget.pdb
+C:\Users\anchi\Downloads\Git Projects\Light Weight Countdown Widget Windows\widget\CountdownWidget.exe
+C:\Users\anchi\Downloads\Git Projects\Light Weight Countdown Widget Windows\widget\CountdownWidget.deps.json
+C:\Users\anchi\Downloads\Git Projects\Light Weight Countdown Widget Windows\widget\CountdownWidget.runtimeconfig.json
+C:\Users\anchi\Downloads\Git Projects\Light Weight Countdown Widget Windows\widget\CountdownWidget.dll
+C:\Users\anchi\Downloads\Git Projects\Light Weight Countdown Widget Windows\widget\CountdownWidget.pdb

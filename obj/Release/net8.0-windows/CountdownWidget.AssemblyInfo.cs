@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CountdownWidget")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6c8d8066c575357b5afaf0987f0a599c9f5aeee4")]
 [assembly: System.Reflection.AssemblyProductAttribute("CountdownWidget")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CountdownWidget")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

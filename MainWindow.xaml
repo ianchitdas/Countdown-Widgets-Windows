@@ -10,6 +10,7 @@
         ResizeMode="NoResize"
         Topmost="False"
         ShowInTaskbar="False"
+        ShowActivated="False"
         Loaded="Window_Loaded"
         Closing="Window_Closing">
 

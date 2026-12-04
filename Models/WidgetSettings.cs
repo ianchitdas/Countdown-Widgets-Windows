@@ -9,6 +9,7 @@ public class TargetDateItem
 
 public class WidgetSettings
 {
+    public int SettingsVersion { get; set; } = 2;
     public bool IsDarkTheme { get; set; } = true;
     public bool AlwaysOnTop { get; set; } = false;
     public double WindowLeft { get; set; } = double.NaN;

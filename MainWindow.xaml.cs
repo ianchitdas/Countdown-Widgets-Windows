@@ -20,13 +20,36 @@ public partial class MainWindow : Window
 {
     private const int GwlExStyle = -20;
     private const int WsExToolWindow = 0x00000080;
+    private const int WmMouseActivate = 0x0021;
+    private const int MaNoActivate = 3;
+    private const int WmWindowPosChanging = 0x0046;
+    private const uint SwpNoSize = 0x0001;
+    private const uint SwpNoMove = 0x0002;
+    private const uint SwpNoZOrder = 0x0004;
+    private const uint SwpNoActivate = 0x0010;
+    private static readonly IntPtr HwndBottom = new(1);
     private const int PillCount = 14;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WindowPos
+    {
+        public IntPtr hwnd;
+        public IntPtr hwndInsertAfter;
+        public int x;
+        public int y;
+        public int cx;
+        public int cy;
+        public uint flags;
+    }
 
     [DllImport("user32.dll")]
     private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
 
     [DllImport("user32.dll")]
     private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
 
     private const string SunIconData =
         "M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,2L14.39,4.42C13.65,4.15 12.84,4 12,4C11.16,4 10.35,4.15 9.61,4.42L12,2M3.34,7L7.5,5.29C6.83,5.88 6.26,6.6 5.83,7.41L3.34,7M3.34,17L5.83,16.59C6.26,17.4 6.83,18.12 7.5,18.71L3.34,17M12,22L9.61,19.58C10.35,19.85 11.16,20 12,20C12.84,20 13.65,19.85 14.39,19.58L12,22M20.66,17L16.5,18.71C17.17,18.12 17.74,17.4 18.17,16.59L20.66,17M20.66,7L18.17,7.41C17.74,6.6 17.17,5.88 16.5,5.29L20.66,7Z";
@@ -55,6 +78,13 @@ public partial class MainWindow : Window
             Interval = TimeSpan.FromSeconds(30)
         };
         _timer.Tick += Timer_Tick;
+        Activated += (_, _) =>
+        {
+            if (!_settings.AlwaysOnTop && EditorPanel.Visibility != Visibility.Visible)
+            {
+                SendToDesktopBottom();
+            }
+        };
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -63,6 +93,36 @@ public partial class MainWindow : Window
         var hwnd = new WindowInteropHelper(this).Handle;
         int exStyle = GetWindowLong(hwnd, GwlExStyle);
         SetWindowLong(hwnd, GwlExStyle, exStyle | WsExToolWindow);
+        HwndSource.FromHwnd(hwnd)?.AddHook(WndProc);
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == WmMouseActivate && !_settings.AlwaysOnTop && EditorPanel.Visibility != Visibility.Visible)
+        {
+            handled = true;
+            return new IntPtr(MaNoActivate);
+        }
+
+        if (msg == WmWindowPosChanging && !_settings.AlwaysOnTop)
+        {
+            var pos = Marshal.PtrToStructure<WindowPos>(lParam);
+            pos.hwndInsertAfter = HwndBottom;
+            pos.flags &= ~SwpNoZOrder;
+            Marshal.StructureToPtr(pos, lParam, false);
+        }
+
+        return IntPtr.Zero;
+    }
+
+    private void SendToDesktopBottom()
+    {
+        if (_settings.AlwaysOnTop) return;
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd != IntPtr.Zero)
+        {
+            SetWindowPos(hwnd, HwndBottom, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpNoActivate);
+        }
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -70,6 +130,12 @@ public partial class MainWindow : Window
         BuildPills();
 
         _settings = SettingsService.Load();
+        if (_settings.SettingsVersion < 2)
+        {
+            _settings.AlwaysOnTop = false;
+            _settings.SettingsVersion = 2;
+            SettingsService.Save(_settings);
+        }
         if (_settings.Events.Count == 0)
         {
             _settings.Events.Add(new TargetDateItem
@@ -90,6 +156,7 @@ public partial class MainWindow : Window
         UpdatePinVisuals();
         RefreshCurrentEventHeader();
         RefreshCountdown();
+        SendToDesktopBottom();
 
         _timer.Start();
     }
@@ -247,13 +314,24 @@ public partial class MainWindow : Window
     private void ShowWidget()
     {
         Show();
-        Activate();
+        if (_settings.AlwaysOnTop)
+        {
+            Activate();
+        }
+        else
+        {
+            SendToDesktopBottom();
+        }
     }
 
     private void ToggleAlwaysOnTop()
     {
         _settings.AlwaysOnTop = !_settings.AlwaysOnTop;
         Topmost = _settings.AlwaysOnTop;
+        if (!_settings.AlwaysOnTop)
+        {
+            SendToDesktopBottom();
+        }
         UpdatePinVisuals();
         SaveSettings();
     }
