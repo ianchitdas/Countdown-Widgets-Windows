@@ -219,7 +219,7 @@ public partial class MainWindow : Window
         UpdatePinVisuals();
         RefreshCurrentEventHeader();
         RefreshCountdown();
-        SendToDesktopBottom();
+        ApplyWindowZOrderMode();
 
         _timer.Start();
     }
@@ -377,24 +377,17 @@ public partial class MainWindow : Window
     private void ShowWidget()
     {
         Show();
+        ApplyWindowZOrderMode();
         if (_settings.AlwaysOnTop)
         {
             Activate();
-        }
-        else
-        {
-            SendToDesktopBottom();
         }
     }
 
     private void ToggleAlwaysOnTop()
     {
         _settings.AlwaysOnTop = !_settings.AlwaysOnTop;
-        Topmost = _settings.AlwaysOnTop;
-        if (!_settings.AlwaysOnTop)
-        {
-            SendToDesktopBottom();
-        }
+        ApplyWindowZOrderMode();
         UpdatePinVisuals();
         SaveSettings();
     }
@@ -496,6 +489,7 @@ public partial class MainWindow : Window
         if (e.ButtonState == MouseButtonState.Pressed)
         {
             DragMove();
+            ApplyWindowZOrderMode();
             SaveSettings();
         }
     }
@@ -532,6 +526,8 @@ public partial class MainWindow : Window
         YearInput.Text = defaultDate.Year.ToString("D4");
 
         EditorPanel.Visibility = Visibility.Visible;
+        ApplyWindowZOrderMode();
+        Activate();
         TitleInput.Focus();
     }
 
@@ -549,6 +545,8 @@ public partial class MainWindow : Window
         YearInput.Text = ev.TargetDateTime.Year.ToString("D4");
 
         EditorPanel.Visibility = Visibility.Visible;
+        ApplyWindowZOrderMode();
+        Activate();
         TitleInput.Focus();
     }
 
@@ -593,6 +591,7 @@ public partial class MainWindow : Window
 
         EditorPanel.Visibility = Visibility.Collapsed;
         ValidationText.Visibility = Visibility.Collapsed;
+        ApplyWindowZOrderMode();
         SaveSettings();
         RefreshCurrentEventHeader();
         RefreshCountdown();
@@ -608,6 +607,7 @@ public partial class MainWindow : Window
         _settings.Events.RemoveAt(_settings.SelectedIndex);
         _settings.SelectedIndex = Math.Clamp(_settings.SelectedIndex, 0, _settings.Events.Count - 1);
         EditorPanel.Visibility = Visibility.Collapsed;
+        ApplyWindowZOrderMode();
         SaveSettings();
         RefreshCurrentEventHeader();
         RefreshCountdown();
@@ -617,6 +617,7 @@ public partial class MainWindow : Window
     {
         EditorPanel.Visibility = Visibility.Collapsed;
         ValidationText.Visibility = Visibility.Collapsed;
+        ApplyWindowZOrderMode();
     }
 
     private void ShowValidation(string message)
