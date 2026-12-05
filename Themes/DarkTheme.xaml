@@ -1,6 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Pure Monochrome Dark -->
+    <SolidColorBrush x:Key="WidgetBackgroundBrush" Color="#F50B0B0C"/>
+    <SolidColorBrush x:Key="WidgetBorderBrush" Color="#24FFFFFF"/>
 
     <SolidColorBrush x:Key="PillFilledBrush" Color="#FFF4F4F5"/>
     <SolidColorBrush x:Key="PillEmptyBrush" Color="#26FFFFFF"/>
