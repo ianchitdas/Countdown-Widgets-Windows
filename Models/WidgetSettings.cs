@@ -1,4 +1,4 @@
-namespace CountdownWidget
+namespace CountdownWidget.Models;
 
 public class TargetDateItem
 {
