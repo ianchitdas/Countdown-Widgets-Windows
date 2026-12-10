@@ -2,7 +2,6 @@
 
 A minimal, frameless desktop countdown widget for Windows built with **.NET 8** and **WPF**.
 
-## Features
 
 - **Minimal Desktop Widget**: Compact (`316px` wide), borderless, draggable window with a 14-segment pill progress bar.
 - **Multiple Countdown Events**: Create, edit, switch between, and delete multiple target dates (defaults to a New Year countdown on first launch).
